@@ -22,7 +22,7 @@ class FilterComboBox(QComboBox):
             Qt.AlignmentFlag.AlignCenter
         )
 
-        # Let the native combo box handle clicks on the chevron.
+        # The chevron is visual only; the combo box handles pointer events.
         self._chevron.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents,
             True,
@@ -55,10 +55,8 @@ class FilterComboBox(QComboBox):
         if editable and self.lineEdit() is not None:
             self.lineEdit().setReadOnly(True)
 
-            # Open the popup when the user clicks the text area.
             self.lineEdit().installEventFilter(self)
 
-            # Use a pointing cursor across the full interactive control.
             self.lineEdit().setCursor(
                 Qt.CursorShape.PointingHandCursor
             )
@@ -98,7 +96,7 @@ class FilterComboBox(QComboBox):
     def resizeEvent(self, event):
         super().resizeEvent(event)
 
-        # In RTL mode the chevron is placed on the physical left.
+        # RTL layout places the chevron on the physical left.
         x = 9
         y = (
             self.height()
@@ -167,9 +165,9 @@ class DashboardFilterBar(QWidget):
         self.date_preset.addItem("۶ ماه آخر داده‌ها", "6m")
         self.date_preset.addItem("بازه سفارشی", "custom")
 
-        self.status.addItem("مناسب", "suitable")
-        self.status.addItem("نیازمند احتیاط", "caution")
-        self.status.addItem("نامناسب", "unsuitable")
+        self.status.addItem("عادی", "normal")
+        self.status.addItem("نیازمند بررسی", "review")
+        self.status.addItem("هشدار", "alert")
 
         self.source_wrap = QWidget()
         row = QHBoxLayout(self.source_wrap)

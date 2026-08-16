@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from aqualog.domain.enums import ECUnit, TDSUnit
-from aqualog.domain.models import NormalizedWaterSample, WaterSample
+from datetime import date, datetime
 
+from aqualog.domain.enums import ECUnit, EnvironmentType, StandardProfile
+from aqualog.domain.models import NormalizedWaterSample, WaterSample
 
 _EC_ALIASES = {
     "µs/cm": ECUnit.US_CM,
@@ -10,64 +11,94 @@ _EC_ALIASES = {
     "us/cm": ECUnit.US_CM,
     "uscm": ECUnit.US_CM,
     "µscm": ECUnit.US_CM,
+    "μscm": ECUnit.US_CM,
     "ds/m": ECUnit.DS_M,
     "dsm": ECUnit.DS_M,
 }
 
-_TDS_ALIASES = {
-    "mg/l": TDSUnit.MG_L,
-    "mgl": TDSUnit.MG_L,
-}
 
-
-def _clean_unit(value: object) -> str:
+def _clean(value: object) -> str:
     return str(value).strip().lower().replace(" ", "")
 
 
 def parse_ec_unit(value: ECUnit | str) -> ECUnit:
     if isinstance(value, ECUnit):
         return value
-    cleaned = _clean_unit(value)
     try:
-        return _EC_ALIASES[cleaned]
+        return _EC_ALIASES[_clean(value)]
     except KeyError as exc:
         raise ValueError(f"Unsupported EC unit: {value!r}") from exc
 
 
-def parse_tds_unit(value: TDSUnit | str) -> TDSUnit:
-    if isinstance(value, TDSUnit):
+def ec_to_us_cm(value: float, unit: ECUnit | str) -> float:
+    return value * 1000.0 if parse_ec_unit(unit) is ECUnit.DS_M else value
+
+
+def parse_environment(value: EnvironmentType | str) -> EnvironmentType:
+    if isinstance(value, EnvironmentType):
         return value
-    cleaned = _clean_unit(value)
+    text = str(value or "").strip().lower()
+    aliases = {
+        "fish_farm": EnvironmentType.FISH_FARM,
+        "fishfarm": EnvironmentType.FISH_FARM,
+        "fish pond": EnvironmentType.FISH_FARM,
+        "fishpond": EnvironmentType.FISH_FARM,
+        "river": EnvironmentType.RIVER,
+        "groundwater": EnvironmentType.GROUNDWATER,
+        "greenhouse": EnvironmentType.GREENHOUSE,
+        "other": EnvironmentType.OTHER,
+    }
     try:
-        return _TDS_ALIASES[cleaned]
+        return aliases[text]
     except KeyError as exc:
-        raise ValueError(f"Unsupported TDS unit: {value!r}") from exc
+        raise ValueError(f"Unsupported environment type: {value!r}") from exc
 
 
-def ec_to_ds_m(value: float, unit: ECUnit | str) -> float:
-    parsed = parse_ec_unit(unit)
-    if parsed is ECUnit.US_CM:
-        return value / 1000.0
-    return value
+def parse_profile(value: StandardProfile | str) -> StandardProfile:
+    if isinstance(value, StandardProfile):
+        return value
+    text = str(value or "").strip()
+    for profile in StandardProfile:
+        if text.lower() == profile.value.lower():
+            return profile
+    raise ValueError(f"Unsupported standard profile: {value!r}")
 
 
-def tds_to_mg_l(value: float, unit: TDSUnit | str) -> float:
-    parse_tds_unit(unit)
-    return value
+def _optional_float(value: object) -> float | None:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    return float(value)
+
+
+def _datetime_text(value: datetime | date | str | None) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.isoformat(timespec="seconds")
+    if isinstance(value, date):
+        return datetime.combine(value, datetime.min.time()).isoformat(timespec="seconds")
+    text = str(value).strip()
+    return text or None
 
 
 def normalize_sample(sample: WaterSample) -> NormalizedWaterSample:
     return NormalizedWaterSample(
         sample_id=sample.sample_id.strip(),
+        temperature_c=float(sample.temperature_c),
         ph=float(sample.ph),
-        ec_ds_m=ec_to_ds_m(float(sample.ec), sample.ec_unit),
-        tds_mg_l=tds_to_mg_l(float(sample.tds), sample.tds_unit),
-        sar=float(sample.sar),
+        dissolved_oxygen_mg_l=float(sample.dissolved_oxygen_mg_l),
+        ec_us_cm=ec_to_us_cm(float(sample.ec), sample.ec_unit),
+        sampled_at=_datetime_text(sample.sampled_at),
         source_id=sample.source_id,
         source_name=sample.source_name,
         source_type=sample.source_type,
-        sub_basin=sample.sub_basin,
-        river=sample.river,
-        sample_date=sample.sample_date,
-        ions=sample.ions,
+        environment_type=parse_environment(sample.environment_type),
+        profile_code=parse_profile(sample.profile_code),
+        turbidity_ntu=_optional_float(sample.turbidity_ntu),
+        tds_mg_l=_optional_float(sample.tds_mg_l),
+        orp_mv=_optional_float(sample.orp_mv),
+        source_class=sample.source_class,
+        source_url=sample.source_url,
+        weather_condition=sample.weather_condition,
+        notes=sample.notes,
     )

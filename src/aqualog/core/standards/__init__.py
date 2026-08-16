@@ -1,11 +1,3 @@
-from .fao import assess_ec, assess_infiltration, assess_ph, assess_sar_surface_toxicity, assess_tds
-from .wilcox import classify_sodium_percentage
+from .inso_8726 import STANDARD_NAME, COLD_WATER_REFERENCE_RULES, WARM_WATER_RULES, get_rules
 
-__all__ = [
-    "assess_ec",
-    "assess_infiltration",
-    "assess_ph",
-    "assess_sar_surface_toxicity",
-    "assess_tds",
-    "classify_sodium_percentage",
-]
+__all__ = ["STANDARD_NAME", "COLD_WATER_REFERENCE_RULES", "WARM_WATER_RULES", "get_rules"]

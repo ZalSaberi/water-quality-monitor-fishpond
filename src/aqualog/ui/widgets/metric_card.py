@@ -22,7 +22,7 @@ class MetricCard(Card):
         self.setMinimumHeight(78)
         self.setMaximumHeight(78)
 
-        # Use physical LTR ordering while the text block itself remains RTL.
+        # Keep the metric value on the left and Persian labels on the right.
         self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
 
         root = QHBoxLayout(self)
@@ -45,7 +45,6 @@ class MetricCard(Card):
             Qt.AlignmentFlag.AlignVCenter
         )
 
-        # A single stretch keeps spacing predictable across card widths.
         root.addStretch(1)
 
         text_col = QVBoxLayout()

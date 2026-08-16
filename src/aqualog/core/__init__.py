@@ -1,3 +1,3 @@
-from .engine import IrrigationAnalysisEngine
+from .engine import WaterQualityAnalysisEngine
 
-__all__ = ["IrrigationAnalysisEngine"]
+__all__ = ["WaterQualityAnalysisEngine"]

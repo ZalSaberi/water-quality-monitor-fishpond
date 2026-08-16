@@ -1,0 +1,9 @@
+﻿Profile,Parameter,Unit,Preferred Min,Preferred Max,Suitable Min,Suitable Max,Boundary,Source,Page,Interpretation
+WarmWater_RFP,Temperature,°C,20,28,16,30,inclusive,INSO 8726,PDF p.19,Preferred 20–28; suitable 16–30
+WarmWater_RFP,pH,-,6.5,8.5,6.5,9.5,inclusive,INSO 8726,PDF p.19,Preferred 6.5–8.5; suitable 6.5–9.5
+WarmWater_RFP,Dissolved Oxygen,mg/L,5,9,2,9,inclusive,INSO 8726 + Iranian study,INSO p.19; study pp.14–15,INSO suitable 2–9; >5 mg/L described as desirable in study discussion
+WarmWater_RFP,EC,µS/cm,0,3000,0,8000,upper exclusive,INSO 8726,PDF p.19,Preferred <3000; suitable <8000
+ColdWater_reference,Temperature,°C,12,16,9,17,inclusive,INSO 8726,PDF p.19,Reference profile; not applied to core dataset
+ColdWater_reference,pH,-,6.5,8,6.5,8,inclusive,INSO 8726,PDF p.19,No separate preferred band stated
+ColdWater_reference,Dissolved Oxygen,mg/L,6,12,6,12,inclusive,INSO 8726,PDF p.19,Standard also notes preferred oxygen saturation >=70%
+ColdWater_reference,EC,µS/cm,,,,,not specified,INSO 8726,PDF p.19,No cold-water EC numeric range shown in the table

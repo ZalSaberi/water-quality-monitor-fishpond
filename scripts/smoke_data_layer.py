@@ -5,8 +5,8 @@ from aqualog.services import AnalysisService, ImportService
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "fixtures" / "rfp" / "rfp_input_20_sources.csv"
-DB = ROOT / "data" / "database" / "aqualog.sqlite3"
+DATA = ROOT / "data" / "fixtures" / "water_quality_rfp" / "core_600.csv"
+DB = ROOT / "data" / "database" / "water_quality.sqlite3"
 
 
 def main() -> None:

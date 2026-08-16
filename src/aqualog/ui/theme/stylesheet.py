@@ -77,7 +77,9 @@ def build_stylesheet(font_family: str = "Shabnam") -> str:
     QLabel#PageTitle {{ font-size: 22px; font-weight: 700; color: {C.TEXT_PRIMARY}; }}
     QLabel#PageSubtitle {{ font-size: 12px; color: {C.TEXT_MUTED}; }}
     QLabel#SectionTitle {{ font-size: 15px; font-weight: 700; color: {C.TEXT_PRIMARY}; }}
-QLabel#Muted {{ color: {C.TEXT_MUTED}; font-size: 11px; }}
+    QLabel#FieldLabel {{ font-size: 11.5px; font-weight: 700; color: {C.TEXT_SECONDARY}; }}
+    QLabel#Muted {{ color: {C.TEXT_MUTED}; font-size: 11px; line-height: 1.5; }}
+    QLabel#HelpRichText {{ color: {C.TEXT_PRIMARY}; font-size: 11.5px; line-height: 1.55; }}
     QLabel#Dim {{ color: {C.TEXT_DISABLED}; }}
     QLabel#ErrorText {{ color: {C.DANGER}; font-size: 11px; }}
 

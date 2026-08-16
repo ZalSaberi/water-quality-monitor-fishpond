@@ -1,27 +1,20 @@
-from __future__ import annotations
-
 import csv
-import math
 from pathlib import Path
 
-from aqualog.core.formulas import calculate_sar
+from aqualog.core.engine import WaterQualityAnalysisEngine
+from aqualog.domain.models import WaterSample
+
+STUDY = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "water_quality_rfp" / "iran_study_validation.csv"
 
 
-ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = ROOT / "data" / "fixtures" / "rfp"
-
-
-def test_calculated_sar_matches_prepared_scientific_reference():
-    checked = 0
-    with (FIXTURES / "scientific_support_raw_ions.csv").open(encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            if not all(row[key] for key in ("Na_meq_L", "Ca_meq_L", "Mg_meq_L", "calc_SAR")):
-                continue
-            actual = calculate_sar(
-                na_meq_l=float(row["Na_meq_L"]),
-                ca_meq_l=float(row["Ca_meq_L"]),
-                mg_meq_l=float(row["Mg_meq_L"]),
-            )
-            assert math.isclose(actual, float(row["calc_SAR"]), rel_tol=1e-10, abs_tol=1e-10)
-            checked += 1
-    assert checked > 0
+def test_iranian_fishpond_study_rows_follow_same_rule_engine():
+    engine=WaterQualityAnalysisEngine()
+    with STUDY.open(encoding="utf-8-sig",newline="") as f:rows=list(csv.DictReader(f))
+    assert len(rows)==8
+    for i,row in enumerate(rows,1):
+        result=engine.analyze(WaterSample(sample_id=f"IR-{i}",temperature_c=row["temp_mean_C"],ph=row["pH_mean"],dissolved_oxygen_mg_l=row["DO_mean_mgL"],ec=row["EC_mean_uScm"]))
+        assert result.temperature.status.value==row["temp_status"].lower()
+        assert result.ph.status.value==row["ph_status"].lower()
+        assert result.dissolved_oxygen.status.value==row["do_status"].lower()
+        assert result.ec.status.value==row["ec_status"].lower()
+        assert result.operational_status.value==row["operational_status"].lower()

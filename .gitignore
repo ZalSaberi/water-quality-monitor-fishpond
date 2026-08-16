@@ -1,41 +1,44 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
-# IDE
+# IDE and OS files
 .idea/
 .vscode/
+.DS_Store
+Thumbs.db
 
-# Test/cache
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Build
+# Build output
 build/
 dist/
 *.spec
 
-# Runtime database
+# Runtime data
+data/database/*
+!data/database/.gitkeep
+*.db
 *.sqlite
 *.sqlite3
-*.db
+*.sqlite3-*
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
+# Local exports and logs
+exports/
+logs/
 *.log
 
-# Temporary
-*.tmp
-*.temp
-~$*
+# Local backups and delivery artifacts
+*.zip
+*.bak
+*.bak2
+*.before_*
+*.pre_*
+_source/

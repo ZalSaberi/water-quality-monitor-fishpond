@@ -1,155 +1,91 @@
 from __future__ import annotations
 
-from aqualog.domain.enums import QCStatus, RestrictionLevel
-from aqualog.domain.models import (
-    AnalysisResult,
-    IonProfile,
-    ScientificDiagnostics,
-    WaterSample,
-)
+from aqualog.domain.enums import ComplianceStatus, OperationalStatus, ParameterStatus, StandardProfile
+from aqualog.domain.models import AnalysisResult, WaterSample
 
-from .assessment import build_overall_assessment
-from .formulas import (
-    calculate_ionic_balance,
-    calculate_sar,
-    calculate_sodium_percentage,
-    calculate_tds_ec_factor,
-    calculate_total_hardness,
-)
-from .standards.fao import (
-    assess_ec,
-    assess_infiltration,
-    assess_ph,
-    assess_sar_surface_toxicity,
-    assess_tds,
-)
+from .standards.inso_8726 import assess, get_rules
 from .units import normalize_sample
 from .validation import validate_sample
 
 
-def _optional_float(value: object) -> float | None:
-    if value is None or (isinstance(value, str) and not value.strip()):
-        return None
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def _all(values: list[float | None]) -> bool:
-    return all(v is not None for v in values)
-
-
-class IrrigationAnalysisEngine:
-    VERSION = "1.0.0"
-    STANDARD_PROFILE = "FAO-29-REV1-MVP"
+class WaterQualityAnalysisEngine:
+    VERSION = "2.0.0"
+    STANDARD_PROFILE = StandardProfile.WARM_WATER_RFP.value
 
     def analyze(self, sample: WaterSample) -> AnalysisResult:
         validate_sample(sample)
         normalized = normalize_sample(sample)
+        rules = get_rules(normalized.profile_code)
+        if normalized.profile_code is StandardProfile.COLD_WATER_REFERENCE and "ec" not in rules:
+            raise ValueError("ColdWater_reference does not define a numeric EC range in the uploaded INSO table; it is reference-only in this build.")
 
-        ph_result = assess_ph(normalized.ph)
-        ec_result = assess_ec(normalized.ec_ds_m)
-        tds_result = assess_tds(normalized.tds_mg_l)
-        sar_result = assess_sar_surface_toxicity(normalized.sar)
-        infiltration_result = assess_infiltration(
-            ec_ds_m=normalized.ec_ds_m,
-            sar=normalized.sar,
-        )
-        overall = build_overall_assessment(
-            ph=ph_result,
-            ec=ec_result,
-            tds=tds_result,
-            sar=sar_result,
-        )
+        temperature = assess(normalized.temperature_c, rules["temperature"], title_fa="دما", title_en="Temperature")
+        ph = assess(normalized.ph, rules["ph"], title_fa="pH", title_en="pH")
+        dissolved_oxygen = assess(normalized.dissolved_oxygen_mg_l, rules["dissolved_oxygen"], title_fa="اکسیژن محلول", title_en="Dissolved Oxygen")
+        ec = assess(normalized.ec_us_cm, rules["ec"], title_fa="هدایت الکتریکی", title_en="Electrical Conductivity")
+        items = (temperature, ph, dissolved_oxygen, ec)
 
-        scientific = self._scientific_diagnostics(normalized)
-        warnings = self._warnings(
-            ph=ph_result,
-            ec=ec_result,
-            tds=tds_result,
-            sar=sar_result,
-            infiltration=infiltration_result,
-            scientific=scientific,
+        outside = {ParameterStatus.BELOW_RANGE, ParameterStatus.ABOVE_RANGE}
+        noncompliant_count = sum(item.status in outside for item in items)
+        compliance = ComplianceStatus.NON_COMPLIANT if noncompliant_count else ComplianceStatus.COMPLIANT
+
+        hard_alert = (
+            temperature.status in outside
+            or ph.status in outside
+            or dissolved_oxygen.status is ParameterStatus.BELOW_RANGE
+            or ec.status is ParameterStatus.ABOVE_RANGE
         )
+        if hard_alert:
+            operational = OperationalStatus.ALERT
+            color = "red"
+        elif any(item.status is ParameterStatus.SUITABLE for item in items) or dissolved_oxygen.status is ParameterStatus.ABOVE_RANGE:
+            operational = OperationalStatus.REVIEW
+            color = "yellow"
+        else:
+            operational = OperationalStatus.NORMAL
+            color = "green"
+
+        alerts: list[str] = []
+        mapping = {
+            "temperature": "دما",
+            "ph": "pH",
+            "dissolved_oxygen": "اکسیژن محلول",
+            "ec": "EC",
+        }
+        for item in items:
+            if item.status is ParameterStatus.BELOW_RANGE:
+                alerts.append(f"{mapping[item.parameter]} پایین‌تر از دامنه مناسب است")
+            elif item.status is ParameterStatus.ABOVE_RANGE:
+                if item.parameter == "dissolved_oxygen":
+                    alerts.append("اکسیژن محلول بالاتر از دامنه درج‌شده در جدول استاندارد است؛ بررسی شرایط استخر توصیه می‌شود")
+                else:
+                    alerts.append(f"{mapping[item.parameter]} بالاتر از دامنه مناسب است")
+        alert_text = "؛ ".join(alerts)
+
+        warnings: list[str] = []
+        if operational is OperationalStatus.REVIEW:
+            warnings.append("حداقل یک پارامتر خارج از محدوده ترجیحی است و نیاز به بررسی دارد.")
+        if operational is OperationalStatus.ALERT:
+            warnings.append("حداقل یک پارامتر در وضعیت هشدار قرار دارد.")
+        if dissolved_oxygen.status is ParameterStatus.ABOVE_RANGE:
+            warnings.append("DO بالا به‌صورت هشدار تطابق ثبت می‌شود، اما در شدت عملیاتی به‌تنهایی وضعیت Review ایجاد می‌کند.")
 
         return AnalysisResult(
             sample=normalized,
-            ph=ph_result,
-            ec=ec_result,
-            tds=tds_result,
-            sar=sar_result,
-            infiltration=infiltration_result,
-            overall=overall,
-            scientific=scientific,
-            warnings=warnings,
+            temperature=temperature,
+            ph=ph,
+            dissolved_oxygen=dissolved_oxygen,
+            ec=ec,
+            compliance=compliance,
+            operational_status=operational,
+            overall_color=color,
+            alert_text=alert_text,
+            noncompliant_count=noncompliant_count,
+            standard_profile=normalized.profile_code,
+            engine_version=self.VERSION,
+            warnings=tuple(warnings),
         )
 
-    def _scientific_diagnostics(self, sample) -> ScientificDiagnostics:
-        ions: IonProfile | None = sample.ions
-        calculated_sar = None
-        sodium_percent = None
-        total_hardness = None
-        ionic_balance = None
-        ionic_qc = QCStatus.NOT_AVAILABLE
 
-        if ions is not None:
-            ca = _optional_float(ions.ca_meq_l)
-            mg = _optional_float(ions.mg_meq_l)
-            na = _optional_float(ions.na_meq_l)
-            k = _optional_float(ions.k_meq_l)
-            co3 = _optional_float(ions.co3_meq_l)
-            hco3 = _optional_float(ions.hco3_meq_l)
-            cl = _optional_float(ions.cl_meq_l)
-            so4 = _optional_float(ions.so4_meq_l)
-            no3 = _optional_float(ions.no3_meq_l)
-
-            if _all([na, ca, mg]):
-                calculated_sar = calculate_sar(na_meq_l=na, ca_meq_l=ca, mg_meq_l=mg)
-            if _all([na, k, ca, mg]):
-                sodium_percent = calculate_sodium_percentage(
-                    na_meq_l=na, k_meq_l=k, ca_meq_l=ca, mg_meq_l=mg
-                )
-            if _all([ca, mg]):
-                total_hardness = calculate_total_hardness(ca_meq_l=ca, mg_meq_l=mg)
-            if _all([ca, mg, na, k, co3, hco3, cl, so4, no3]):
-                ionic_balance = calculate_ionic_balance(
-                    ca_meq_l=ca, mg_meq_l=mg, na_meq_l=na, k_meq_l=k,
-                    co3_meq_l=co3, hco3_meq_l=hco3, cl_meq_l=cl,
-                    so4_meq_l=so4, no3_meq_l=no3,
-                )
-                ionic_qc = QCStatus.PASS if abs(ionic_balance) <= 10.0 else QCStatus.REVIEW
-
-        ec_us_cm = sample.ec_ds_m * 1000.0
-        tds_ec_factor = None
-        tds_ec_qc = QCStatus.NOT_AVAILABLE
-        if ec_us_cm > 0:
-            tds_ec_factor = calculate_tds_ec_factor(
-                tds_mg_l=sample.tds_mg_l,
-                ec_us_cm=ec_us_cm,
-            )
-            tds_ec_qc = QCStatus.PASS if 0.55 <= tds_ec_factor <= 0.75 else QCStatus.REVIEW
-
-        return ScientificDiagnostics(
-            calculated_sar=calculated_sar,
-            sodium_percent=sodium_percent,
-            total_hardness_mg_l=total_hardness,
-            ionic_balance_percent=ionic_balance,
-            ionic_balance_qc=ionic_qc,
-            tds_ec_factor=tds_ec_factor,
-            tds_ec_qc=tds_ec_qc,
-        )
-
-    @staticmethod
-    def _warnings(*, ph, ec, tds, sar, infiltration, scientific) -> tuple[str, ...]:
-        warnings: list[str] = []
-        for item in (ph, ec, tds, sar):
-            if item.level in {RestrictionLevel.SLIGHT_MODERATE, RestrictionLevel.SEVERE, RestrictionLevel.REVIEW}:
-                warnings.append(f"{item.parameter}: {item.title_fa}")
-        if infiltration.level is not RestrictionLevel.NONE:
-            warnings.append(f"نفوذپذیری خاک: {infiltration.title_fa}")
-        if scientific.ionic_balance_qc is QCStatus.REVIEW:
-            warnings.append("کنترل توازن یونی نیازمند بررسی است.")
-        if scientific.tds_ec_qc is QCStatus.REVIEW:
-            warnings.append("نسبت TDS/EC خارج از بازه معمول کنترل کیفیت است.")
-        return tuple(warnings)
+# Temporary compatibility alias for code written against the previous engine name.
+IrrigationAnalysisEngine = WaterQualityAnalysisEngine
