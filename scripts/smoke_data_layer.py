@@ -1,8 +1,12 @@
 from pathlib import Path
 
-from aqualog.data import AnalysisResultRepository, SQLiteDatabase, WaterSampleRepository, WaterSourceRepository
+from aqualog.data import (
+    AnalysisResultRepository,
+    SQLiteDatabase,
+    WaterSampleRepository,
+    WaterSourceRepository,
+)
 from aqualog.services import AnalysisService, ImportService
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "fixtures" / "water_quality_rfp" / "core_600.csv"

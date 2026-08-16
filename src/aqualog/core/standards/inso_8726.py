@@ -29,7 +29,12 @@ WARM_WATER_RULES: dict[str, ParameterRule] = {
     "dissolved_oxygen": ParameterRule("dissolved_oxygen", "mg/L", 5.0, 9.0, 2.0, 9.0),
     # Both EC upper bounds are strict, matching the wording of the standard table.
     "ec": ParameterRule(
-        "ec", "µS/cm", 0.0, 3000.0, 0.0, 8000.0,
+        "ec",
+        "µS/cm",
+        0.0,
+        3000.0,
+        0.0,
+        8000.0,
         preferred_max_inclusive=False,
         suitable_max_inclusive=False,
     ),
@@ -63,7 +68,9 @@ def _inside(
     return lower and upper
 
 
-def assess(value: float, rule: ParameterRule, *, title_fa: str, title_en: str) -> ParameterAssessment:
+def assess(
+    value: float, rule: ParameterRule, *, title_fa: str, title_en: str
+) -> ParameterAssessment:
     preferred = _inside(
         value,
         rule.preferred_min,

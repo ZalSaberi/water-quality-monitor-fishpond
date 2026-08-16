@@ -83,3 +83,24 @@ GROVITY_WATER_DB=/path/to/water_quality.sqlite3
 `source_class` دیتاست اصلی یک metadata پژوهشی است و Ground Truth نرم‌افزار محسوب نمی‌شود. نرم‌افزار همه وضعیت‌ها را از روی چهار پارامتر RFP و Rule Engine خود محاسبه می‌کند.
 
 همچنین نسخه استاندارد 8726 در منابع پروژه چاپ اول است؛ پیش از استفاده محصولی/رسمی باید آخرین تجدیدنظر از مرجع رسمی سازمان ملی استاندارد بررسی شود.
+
+
+## کیفیت کد
+
+برای توسعه محلی، ابزارهای کیفیت کد را نصب کنید:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+سپس قبل از commit:
+
+```bash
+ruff check . --fix
+ruff format .
+ruff check .
+ruff format --check .
+python -m pytest
+```
+
+در نسخه فعلی فقط ترکیب `fish_farm + WarmWater_RFP` در Runtime پشتیبانی می‌شود. سایر محیط‌ها برای توسعه آینده در مدل دامنه نگه داشته شده‌اند، اما تا زمان تعریف پروفایل معتبر در Backend پذیرفته نمی‌شوند.

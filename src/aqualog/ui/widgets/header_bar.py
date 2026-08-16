@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
 from aqualog.ui.icons import icon
 from aqualog.ui.theme.tokens import Colors
+
 from .status_pill import StatusPill
 
 

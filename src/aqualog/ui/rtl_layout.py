@@ -9,7 +9,6 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-
 PERSIAN_OBJECT_NAMES = {
     "SectionTitle",
     "FieldLabel",
@@ -79,9 +78,7 @@ def _align_label(label: QLabel) -> None:
         label.sizePolicy().verticalPolicy(),
     )
     label.setAlignment(
-        Qt.AlignmentFlag.AlignRight
-        | Qt.AlignmentFlag.AlignAbsolute
-        | Qt.AlignmentFlag.AlignVCenter
+        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
     )
 
     if label.objectName() in {"SectionTitle", "FieldLabel"}:
@@ -96,10 +93,7 @@ def _align_group_labels(group: QWidget) -> None:
         QLabel,
         options=Qt.FindChildOption.FindDirectChildrenOnly,
     ):
-        if (
-            _contains_persian(label.text())
-            and label.objectName() in PERSIAN_OBJECT_NAMES
-        ):
+        if _contains_persian(label.text()) and label.objectName() in PERSIAN_OBJECT_NAMES:
             _align_label(label)
 
 

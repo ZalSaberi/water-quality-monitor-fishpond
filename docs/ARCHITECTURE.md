@@ -1,58 +1,37 @@
 # Software Architecture
 
-"
-        "The application uses a layered desktop architecture with a PyQt6 interface, service layer, deterministic water-quality engine, repository layer, and local SQLite database.
+The application follows a layered desktop architecture. PyQt6 owns presentation, application services coordinate workflows, the water-quality engine performs deterministic analysis, repositories handle persistence, and SQLite stores local runtime data.
 
-"
-        "## Active structure
+## Active structure
 
-"
-        "```text
-"
-        "src/aqualog/
-"
-        "├── core/        # validation, normalization, INSO 8726 rules and analysis engine
-"
-        "├── data/        # database schema, importers and repositories
-"
-        "├── domain/      # domain models, enums and validation errors
-"
-        "├── services/    # application workflows and UI read models
-"
-        "├── ui/          # PyQt6 pages, widgets, dialogs, charts and RTL helpers
-"
-        "└── resources/   # application fonts and images
-"
-        "```
+```text
+src/aqualog/
+├── core/        # validation, unit normalization, profile compatibility and INSO rules
+├── data/        # SQLite schema, importers and repositories
+├── domain/      # domain models, enums and validation errors
+├── services/    # analysis, import, dashboard, archive, seed and export workflows
+├── ui/          # PyQt6 pages, widgets, dialogs, charts and RTL helpers
+└── resources/   # bundled fonts and images
+```
 
-"
-        "## Data flow
+## Data flow
 
-"
-        "1. A sample is entered manually or loaded from CSV/XLSX.
-"
-        "2. Input validation rejects malformed values without treating standard violations as input errors.
-"
-        "3. Measurements are normalized to the internal units.
-"
-        "4. The active profile evaluates temperature, pH, dissolved oxygen and EC.
-"
-        "5. Compliance and operational status are derived independently.
-"
-        "6. Raw measurements and derived results are stored in SQLite.
-"
-        "7. Query services provide dashboard, archive and export data to the UI.
+1. A sample is entered manually or imported from CSV/XLSX.
+2. Input validation checks required fields, numeric sanity, units, environment and profile compatibility.
+3. Measurements are normalized to the internal units.
+4. The active standard profile evaluates temperature, pH, dissolved oxygen and EC.
+5. Compliance and operational status are derived independently.
+6. Raw measurements and analysis results are stored in SQLite.
+7. Query services provide dashboard, archive and export data to the UI.
 
-"
-        "## Runtime data
+## Environment and profile boundary
 
-"
-        "The default development fixture is `data/fixtures/water_quality_rfp/core_600.csv`. Runtime SQLite files are local artifacts and are excluded from version control.
+The current prototype enables only `fish_farm + WarmWater_RFP`. Other environment enum values are reserved for future product expansion and are rejected by backend validation until a reviewed standard profile is implemented for them.
 
-"
-        "## Scientific boundary
+## Runtime data
 
-"
-        "The analysis engine does not depend on PyQt6 or SQLite. The current RFP build activates the warm-water fish-farm profile based on the project standard profile and keeps the architecture open for additional environment profiles later.
-"
-        
+The default development fixture is `data/fixtures/water_quality_rfp/core_600.csv`. Runtime SQLite files and local exports are excluded from version control.
+
+## Scientific boundary
+
+The analysis engine has no dependency on PyQt6 or SQLite. Scientific rules remain isolated from presentation and persistence so future environment profiles can be added without replacing the application shell.

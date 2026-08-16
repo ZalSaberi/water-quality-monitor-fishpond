@@ -5,7 +5,11 @@ from dataclasses import dataclass
 
 from aqualog.core.engine import WaterQualityAnalysisEngine
 from aqualog.data.database import SQLiteDatabase
-from aqualog.data.repositories import AnalysisResultRepository, WaterSampleRepository, WaterSourceRepository
+from aqualog.data.repositories import (
+    AnalysisResultRepository,
+    WaterSampleRepository,
+    WaterSourceRepository,
+)
 from aqualog.domain.models import AnalysisResult, WaterSample
 
 
@@ -30,34 +34,48 @@ class BatchAnalysisReport:
 
 
 class AnalysisService:
-    def __init__(self, database: SQLiteDatabase, *, engine: WaterQualityAnalysisEngine | None = None):
-        self.database=database
-        self.engine=engine or WaterQualityAnalysisEngine()
-        self.sources=WaterSourceRepository(database)
-        self.samples=WaterSampleRepository(database)
-        self.results=AnalysisResultRepository(database)
+    def __init__(
+        self, database: SQLiteDatabase, *, engine: WaterQualityAnalysisEngine | None = None
+    ):
+        self.database = database
+        self.engine = engine or WaterQualityAnalysisEngine()
+        self.sources = WaterSourceRepository(database)
+        self.samples = WaterSampleRepository(database)
+        self.results = AnalysisResultRepository(database)
 
-    def analyze(self,sample:WaterSample,*,persist:bool=True)->AnalysisResult:
-        result=self.engine.analyze(sample)
+    def analyze(self, sample: WaterSample, *, persist: bool = True) -> AnalysisResult:
+        result = self.engine.analyze(sample)
         if persist:
             with self.database.transaction() as connection:
-                self.sources.upsert_from_sample(sample,connection=connection)
-                self.samples.upsert(sample,connection=connection)
-                self.results.upsert(result,engine_version=self.engine.VERSION,standard_profile=result.standard_profile.value,connection=connection)
+                self.sources.upsert_from_sample(sample, connection=connection)
+                self.samples.upsert(sample, connection=connection)
+                self.results.upsert(
+                    result,
+                    engine_version=self.engine.VERSION,
+                    standard_profile=result.standard_profile.value,
+                    connection=connection,
+                )
         return result
 
-    def analyze_many(self,samples:list[WaterSample]|tuple[WaterSample,...],*,persist:bool=True,continue_on_error:bool=True,progress_callback:Callable[[int,int],None]|None=None)->BatchAnalysisReport:
-        results:list[AnalysisResult]=[]
-        failures:list[AnalysisFailure]=[]
-        total=len(samples)
-        for index,sample in enumerate(samples,start=1):
+    def analyze_many(
+        self,
+        samples: list[WaterSample] | tuple[WaterSample, ...],
+        *,
+        persist: bool = True,
+        continue_on_error: bool = True,
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> BatchAnalysisReport:
+        results: list[AnalysisResult] = []
+        failures: list[AnalysisFailure] = []
+        total = len(samples)
+        for index, sample in enumerate(samples, start=1):
             try:
-                results.append(self.analyze(sample,persist=persist))
+                results.append(self.analyze(sample, persist=persist))
             except Exception as exc:
-                failures.append(AnalysisFailure(sample.sample_id,str(exc)))
+                failures.append(AnalysisFailure(sample.sample_id, str(exc)))
                 if not continue_on_error:
                     raise
             finally:
                 if progress_callback:
-                    progress_callback(index,total)
-        return BatchAnalysisReport(tuple(results),tuple(failures))
+                    progress_callback(index, total)
+        return BatchAnalysisReport(tuple(results), tuple(failures))

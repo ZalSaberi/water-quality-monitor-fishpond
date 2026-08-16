@@ -20,8 +20,8 @@ from PyQt6.QtWidgets import (
 from aqualog.bootstrap import ApplicationServices
 from aqualog.ui.dialogs import SampleDetailDialog
 from aqualog.ui.pages import AnalysisPage, DashboardPage, SamplesPage
-from aqualog.ui.widgets import HeaderBar, NavButton, TeamCard, Toast
 from aqualog.ui.rtl_layout import normalize_rtl_pages
+from aqualog.ui.widgets import HeaderBar, NavButton, TeamCard, Toast
 
 
 class MainWindow(QMainWindow):
@@ -110,11 +110,13 @@ class MainWindow(QMainWindow):
         self.nav_group.setExclusive(True)
         self.nav = []
 
-        for index, (text, icon_name) in enumerate((
-            ("گزارش کلی", "fa5s.th-large"),
-            ("تحلیل نمونه", "fa5s.flask"),
-            ("آرشیو نمونه‌ها", "fa5s.database"),
-        )):
+        for index, (text, icon_name) in enumerate(
+            (
+                ("گزارش کلی", "fa5s.th-large"),
+                ("تحلیل نمونه", "fa5s.flask"),
+                ("آرشیو نمونه‌ها", "fa5s.database"),
+            )
+        ):
             button = NavButton(text, icon_name)
             button.clicked.connect(lambda _=False, i=index: self.navigate(i))
             self.nav_group.addButton(button, index)
@@ -140,10 +142,7 @@ class MainWindow(QMainWindow):
         )
 
         logo_path = (
-            Path(__file__).resolve().parents[1]
-            / "resources"
-            / "images"
-            / "grovity_logo.png"
+            Path(__file__).resolve().parents[1] / "resources" / "images" / "grovity_logo.png"
         )
         pixmap = QPixmap(str(logo_path))
         if not pixmap.isNull():

@@ -1,9 +1,10 @@
-from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout
 
-from .card import Card
 from aqualog.ui.icons import icon
 from aqualog.ui.theme.tokens import Colors
+
+from .card import Card
 
 
 class MetricCard(Card):
@@ -34,16 +35,12 @@ class MetricCard(Card):
         self.value_label.setObjectName("MetricValue")
         self.value_label.setFixedWidth(68)
         self.value_label.setAlignment(
-            Qt.AlignmentFlag.AlignLeft |
-            Qt.AlignmentFlag.AlignAbsolute |
-            Qt.AlignmentFlag.AlignVCenter
+            Qt.AlignmentFlag.AlignLeft
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
         )
 
-        root.addWidget(
-            self.value_label,
-            0,
-            Qt.AlignmentFlag.AlignVCenter
-        )
+        root.addWidget(self.value_label, 0, Qt.AlignmentFlag.AlignVCenter)
 
         root.addStretch(1)
 
@@ -53,13 +50,11 @@ class MetricCard(Card):
 
         self.title_label = QLabel(title)
         self.title_label.setObjectName("MetricLabel")
-        self.title_label.setLayoutDirection(
-            Qt.LayoutDirection.RightToLeft
-        )
+        self.title_label.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.title_label.setAlignment(
-            Qt.AlignmentFlag.AlignRight |
-            Qt.AlignmentFlag.AlignAbsolute |
-            Qt.AlignmentFlag.AlignVCenter
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
         )
         self.title_label.setWordWrap(False)
 
@@ -68,13 +63,11 @@ class MetricCard(Card):
         if subtitle:
             self.subtitle_label = QLabel(subtitle)
             self.subtitle_label.setObjectName("MetricSubtitle")
-            self.subtitle_label.setLayoutDirection(
-                Qt.LayoutDirection.RightToLeft
-            )
+            self.subtitle_label.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
             self.subtitle_label.setAlignment(
-                Qt.AlignmentFlag.AlignRight |
-                Qt.AlignmentFlag.AlignAbsolute |
-                Qt.AlignmentFlag.AlignVCenter
+                Qt.AlignmentFlag.AlignRight
+                | Qt.AlignmentFlag.AlignAbsolute
+                | Qt.AlignmentFlag.AlignVCenter
             )
             self.subtitle_label.setWordWrap(False)
 
@@ -87,22 +80,11 @@ class MetricCard(Card):
         self.icon_holder = QLabel()
         self.icon_holder.setObjectName("MetricIconHolder")
         self.icon_holder.setFixedSize(44, 44)
-        self.icon_holder.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
+        self.icon_holder.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.icon_holder.setPixmap(
-            icon(
-                icon_name,
-                Colors.ACCENT_HOVER
-            ).pixmap(QSize(22, 22))
-        )
+        self.icon_holder.setPixmap(icon(icon_name, Colors.ACCENT_HOVER).pixmap(QSize(22, 22)))
 
-        root.addWidget(
-            self.icon_holder,
-            0,
-            Qt.AlignmentFlag.AlignVCenter
-        )
+        root.addWidget(self.icon_holder, 0, Qt.AlignmentFlag.AlignVCenter)
 
     def set_value(self, value: object) -> None:
         self.value_label.setText(str(value))

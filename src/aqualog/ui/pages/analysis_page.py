@@ -31,7 +31,6 @@ from aqualog.ui.dialogs import ImportPreviewDialog, ImportResultDialog
 from aqualog.ui.widgets import Card, StatePanel, StatusPill
 from aqualog.ui.workers import FunctionWorker
 
-
 FISH_FARM_GUIDE = {
     "form_title": "ثبت و تحلیل نمونه استخر پرورش ماهی",
     "intro": "چهار پارامتر اصلی RFP را ثبت کنید یا فایل CSV/Excel استاندارد را وارد نمایید.",
@@ -112,17 +111,13 @@ class ParameterResultCard(Card):
         self.desc.setObjectName("Muted")
         self.desc.setWordWrap(True)
         self.desc.setAlignment(
-            Qt.AlignmentFlag.AlignRight
-            | Qt.AlignmentFlag.AlignAbsolute
-            | Qt.AlignmentFlag.AlignTop
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignTop
         )
 
         self.ranges = QLabel("")
         self.ranges.setObjectName("Dim")
         self.ranges.setWordWrap(True)
-        self.ranges.setAlignment(
-            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute
-        )
+        self.ranges.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
 
         body.addWidget(self.name)
         body.addWidget(self.value)
@@ -194,9 +189,7 @@ class EnvironmentHelpCard(Card):
         self.notes.setWordWrap(True)
         self.notes.setTextFormat(Qt.TextFormat.RichText)
         self.notes.setAlignment(
-            Qt.AlignmentFlag.AlignRight
-            | Qt.AlignmentFlag.AlignAbsolute
-            | Qt.AlignmentFlag.AlignTop
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignTop
         )
 
         layout.addWidget(self.title)
@@ -364,7 +357,9 @@ class AnalysisPage(QWidget):
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
 
-        self.cards = {name: ParameterResultCard(name) for name in ("pH", "دما", "EC", "اکسیژن محلول")}
+        self.cards = {
+            name: ParameterResultCard(name) for name in ("pH", "دما", "EC", "اکسیژن محلول")
+        }
         grid.addWidget(self.cards["pH"], 0, 0)
         grid.addWidget(self.cards["دما"], 0, 1)
         grid.addWidget(self.cards["EC"], 1, 0)
@@ -382,9 +377,7 @@ class AnalysisPage(QWidget):
         self.alert_text.setObjectName("Muted")
         self.alert_text.setWordWrap(True)
         self.alert_text.setAlignment(
-            Qt.AlignmentFlag.AlignRight
-            | Qt.AlignmentFlag.AlignAbsolute
-            | Qt.AlignmentFlag.AlignTop
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignTop
         )
 
         alert_body.addWidget(alert_title)
@@ -453,7 +446,9 @@ class AnalysisPage(QWidget):
         fields.addWidget(self._make_field("پروفایل استاندارد", self.profile, "profile_code"), 2, 0)
         fields.addWidget(self._make_field("دمای آب (°C)", self.temperature, "temperature_c"), 2, 1)
         fields.addWidget(self._make_field("pH", self.ph, "ph"), 3, 0)
-        fields.addWidget(self._make_field("اکسیژن محلول (mg/L)", self.do, "dissolved_oxygen_mg_l"), 3, 1)
+        fields.addWidget(
+            self._make_field("اکسیژن محلول (mg/L)", self.do, "dissolved_oxygen_mg_l"), 3, 1
+        )
         fields.addWidget(self._make_field("EC", self.ec, "ec"), 4, 0)
         fields.addWidget(self._make_field("واحد EC", self.ec_unit, "ec_unit"), 4, 1)
 

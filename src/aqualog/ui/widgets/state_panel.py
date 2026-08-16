@@ -1,9 +1,10 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout
 
-from .card import Card
 from aqualog.ui.icons import icon
 from aqualog.ui.theme.tokens import Colors
+
+from .card import Card
 
 
 class StatePanel(Card):
@@ -27,9 +28,7 @@ class StatePanel(Card):
 
         image = QLabel()
         image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        image.setPixmap(
-            icon(icon_name, Colors.TEXT_DISABLED).pixmap(30, 30)
-        )
+        image.setPixmap(icon(icon_name, Colors.TEXT_DISABLED).pixmap(30, 30))
 
         self.title_label = QLabel(title)
         self.title_label.setObjectName("SectionTitle")

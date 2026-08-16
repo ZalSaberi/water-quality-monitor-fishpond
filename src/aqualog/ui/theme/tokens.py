@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 class Colors:
     BG_BASE = "#07111D"
     BG_SIDEBAR = "#091522"
@@ -23,12 +24,33 @@ class Colors:
     INFO = "#60A5FA"
     BLACKISH = "#04100E"
 
+
 class Spacing:
-    XS=4; SM=8; MD=12; LG=16; XL=20; XXL=24; XXXL=32
+    XS = 4
+    SM = 8
+    MD = 12
+    LG = 16
+    XL = 20
+    XXL = 24
+    XXXL = 32
+
+
 class Radii:
-    INPUT=9; BUTTON=10; ICON=11; KPI=14; CARD=16; DIALOG=18
+    INPUT = 9
+    BUTTON = 10
+    ICON = 11
+    KPI = 14
+    CARD = 16
+    DIALOG = 18
+
+
 class Sizes:
-    SIDEBAR=280; HEADER=76; NAV=44; CONTROL=40; KPI=94
+    SIDEBAR = 280
+    HEADER = 76
+    NAV = 44
+    CONTROL = 40
+    KPI = 94
+
 
 STATUS_COLORS = {
     "normal": Colors.SUCCESS,
@@ -44,16 +66,16 @@ STATUS_COLORS = {
 }
 
 STATUS_APPEARANCES = {
-    "normal": {"fg":"#D6FFF0","bg":"#123B32","border":"#1E6E5E"},
-    "preferred": {"fg":"#D6FFF0","bg":"#123B32","border":"#1E6E5E"},
-    "compliant": {"fg":"#D6FFF0","bg":"#123B32","border":"#1E6E5E"},
-    "review": {"fg":"#FFF0BF","bg":"#4A390A","border":"#A77B11"},
-    "suitable": {"fg":"#FFF0BF","bg":"#4A390A","border":"#A77B11"},
-    "alert": {"fg":"#FFDCE3","bg":"#4A1924","border":"#B8465D"},
-    "below_range": {"fg":"#FFDCE3","bg":"#4A1924","border":"#B8465D"},
-    "above_range": {"fg":"#FFDCE3","bg":"#4A1924","border":"#B8465D"},
-    "non_compliant": {"fg":"#FFDCE3","bg":"#4A1924","border":"#B8465D"},
-    "unknown": {"fg":"#E4F1FF","bg":"#22384E","border":"#4B7398"},
+    "normal": {"fg": "#D6FFF0", "bg": "#123B32", "border": "#1E6E5E"},
+    "preferred": {"fg": "#D6FFF0", "bg": "#123B32", "border": "#1E6E5E"},
+    "compliant": {"fg": "#D6FFF0", "bg": "#123B32", "border": "#1E6E5E"},
+    "review": {"fg": "#FFF0BF", "bg": "#4A390A", "border": "#A77B11"},
+    "suitable": {"fg": "#FFF0BF", "bg": "#4A390A", "border": "#A77B11"},
+    "alert": {"fg": "#FFDCE3", "bg": "#4A1924", "border": "#B8465D"},
+    "below_range": {"fg": "#FFDCE3", "bg": "#4A1924", "border": "#B8465D"},
+    "above_range": {"fg": "#FFDCE3", "bg": "#4A1924", "border": "#B8465D"},
+    "non_compliant": {"fg": "#FFDCE3", "bg": "#4A1924", "border": "#B8465D"},
+    "unknown": {"fg": "#E4F1FF", "bg": "#22384E", "border": "#4B7398"},
 }
 
 STATUS_LABELS = {

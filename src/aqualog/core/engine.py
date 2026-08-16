@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from aqualog.domain.enums import ComplianceStatus, OperationalStatus, ParameterStatus, StandardProfile
+from aqualog.domain.enums import (
+    ComplianceStatus,
+    OperationalStatus,
+    ParameterStatus,
+    StandardProfile,
+)
 from aqualog.domain.models import AnalysisResult, WaterSample
 
 from .standards.inso_8726 import assess, get_rules
@@ -17,17 +22,33 @@ class WaterQualityAnalysisEngine:
         normalized = normalize_sample(sample)
         rules = get_rules(normalized.profile_code)
         if normalized.profile_code is StandardProfile.COLD_WATER_REFERENCE and "ec" not in rules:
-            raise ValueError("ColdWater_reference does not define a numeric EC range in the uploaded INSO table; it is reference-only in this build.")
+            raise ValueError(
+                "ColdWater_reference does not define a numeric EC range in the uploaded INSO table; it is reference-only in this build."
+            )
 
-        temperature = assess(normalized.temperature_c, rules["temperature"], title_fa="دما", title_en="Temperature")
+        temperature = assess(
+            normalized.temperature_c, rules["temperature"], title_fa="دما", title_en="Temperature"
+        )
         ph = assess(normalized.ph, rules["ph"], title_fa="pH", title_en="pH")
-        dissolved_oxygen = assess(normalized.dissolved_oxygen_mg_l, rules["dissolved_oxygen"], title_fa="اکسیژن محلول", title_en="Dissolved Oxygen")
-        ec = assess(normalized.ec_us_cm, rules["ec"], title_fa="هدایت الکتریکی", title_en="Electrical Conductivity")
+        dissolved_oxygen = assess(
+            normalized.dissolved_oxygen_mg_l,
+            rules["dissolved_oxygen"],
+            title_fa="اکسیژن محلول",
+            title_en="Dissolved Oxygen",
+        )
+        ec = assess(
+            normalized.ec_us_cm,
+            rules["ec"],
+            title_fa="هدایت الکتریکی",
+            title_en="Electrical Conductivity",
+        )
         items = (temperature, ph, dissolved_oxygen, ec)
 
         outside = {ParameterStatus.BELOW_RANGE, ParameterStatus.ABOVE_RANGE}
         noncompliant_count = sum(item.status in outside for item in items)
-        compliance = ComplianceStatus.NON_COMPLIANT if noncompliant_count else ComplianceStatus.COMPLIANT
+        compliance = (
+            ComplianceStatus.NON_COMPLIANT if noncompliant_count else ComplianceStatus.COMPLIANT
+        )
 
         hard_alert = (
             temperature.status in outside
@@ -38,7 +59,10 @@ class WaterQualityAnalysisEngine:
         if hard_alert:
             operational = OperationalStatus.ALERT
             color = "red"
-        elif any(item.status is ParameterStatus.SUITABLE for item in items) or dissolved_oxygen.status is ParameterStatus.ABOVE_RANGE:
+        elif (
+            any(item.status is ParameterStatus.SUITABLE for item in items)
+            or dissolved_oxygen.status is ParameterStatus.ABOVE_RANGE
+        ):
             operational = OperationalStatus.REVIEW
             color = "yellow"
         else:
@@ -57,7 +81,9 @@ class WaterQualityAnalysisEngine:
                 alerts.append(f"{mapping[item.parameter]} پایین‌تر از دامنه مناسب است")
             elif item.status is ParameterStatus.ABOVE_RANGE:
                 if item.parameter == "dissolved_oxygen":
-                    alerts.append("اکسیژن محلول بالاتر از دامنه درج‌شده در جدول استاندارد است؛ بررسی شرایط استخر توصیه می‌شود")
+                    alerts.append(
+                        "اکسیژن محلول بالاتر از دامنه درج‌شده در جدول استاندارد است؛ بررسی شرایط استخر توصیه می‌شود"
+                    )
                 else:
                     alerts.append(f"{mapping[item.parameter]} بالاتر از دامنه مناسب است")
         alert_text = "؛ ".join(alerts)
@@ -68,7 +94,9 @@ class WaterQualityAnalysisEngine:
         if operational is OperationalStatus.ALERT:
             warnings.append("حداقل یک پارامتر در وضعیت هشدار قرار دارد.")
         if dissolved_oxygen.status is ParameterStatus.ABOVE_RANGE:
-            warnings.append("DO بالا به‌صورت هشدار تطابق ثبت می‌شود، اما در شدت عملیاتی به‌تنهایی وضعیت Review ایجاد می‌کند.")
+            warnings.append(
+                "DO بالا به‌صورت هشدار تطابق ثبت می‌شود، اما در شدت عملیاتی به‌تنهایی وضعیت Review ایجاد می‌کند."
+            )
 
         return AnalysisResult(
             sample=normalized,
@@ -85,7 +113,3 @@ class WaterQualityAnalysisEngine:
             engine_version=self.VERSION,
             warnings=tuple(warnings),
         )
-
-
-# Temporary compatibility alias for code written against the previous engine name.
-IrrigationAnalysisEngine = WaterQualityAnalysisEngine

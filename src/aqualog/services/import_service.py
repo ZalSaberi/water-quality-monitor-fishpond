@@ -6,6 +6,7 @@ from pathlib import Path
 
 from aqualog.data.importers import ImportIssue, TabularWaterSampleImporter
 from aqualog.domain.models import AnalysisResult
+
 from .analysis_service import AnalysisFailure, AnalysisService
 
 
@@ -19,21 +20,45 @@ class ImportAnalysisReport:
     analysis_failures: tuple[AnalysisFailure, ...]
 
     @property
-    def successful_rows(self)->int:
+    def successful_rows(self) -> int:
         return len(self.analysis_results)
 
     @property
-    def failed_rows(self)->int:
-        return len(self.import_issues)+len(self.analysis_failures)
+    def failed_rows(self) -> int:
+        return len(self.import_issues) + len(self.analysis_failures)
 
 
 class ImportService:
-    def __init__(self,analysis_service:AnalysisService,*,importer:TabularWaterSampleImporter|None=None):
-        self.analysis_service=analysis_service
-        self.importer=importer or TabularWaterSampleImporter()
+    def __init__(
+        self,
+        analysis_service: AnalysisService,
+        *,
+        importer: TabularWaterSampleImporter | None = None,
+    ):
+        self.analysis_service = analysis_service
+        self.importer = importer or TabularWaterSampleImporter()
 
-    def import_and_analyze(self,path:str|Path,*,persist:bool=True,continue_on_error:bool=True,progress_callback:Callable[[int,int],None]|None=None)->ImportAnalysisReport:
-        file_path=Path(path)
-        imported=self.importer.load(file_path,continue_on_error=continue_on_error)
-        analyzed=self.analysis_service.analyze_many(imported.samples,persist=persist,continue_on_error=continue_on_error,progress_callback=progress_callback)
-        return ImportAnalysisReport(file_path,len(imported.samples)+len(imported.issues),imported.valid_rows,imported.issues,analyzed.results,analyzed.failures)
+    def import_and_analyze(
+        self,
+        path: str | Path,
+        *,
+        persist: bool = True,
+        continue_on_error: bool = True,
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> ImportAnalysisReport:
+        file_path = Path(path)
+        imported = self.importer.load(file_path, continue_on_error=continue_on_error)
+        analyzed = self.analysis_service.analyze_many(
+            imported.samples,
+            persist=persist,
+            continue_on_error=continue_on_error,
+            progress_callback=progress_callback,
+        )
+        return ImportAnalysisReport(
+            file_path,
+            len(imported.samples) + len(imported.issues),
+            imported.valid_rows,
+            imported.issues,
+            analyzed.results,
+            analyzed.failures,
+        )

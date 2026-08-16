@@ -1,15 +1,16 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
-import re
 
 import pandas as pd
 
 from aqualog.core.validation import validate_sample
 from aqualog.domain.models import WaterSample
+
 from .errors import ImportRowError, ImportSchemaError, UnsupportedImportFormatError
 
 
@@ -43,7 +44,14 @@ class TabularWaterSampleImporter:
         "sampled_at": {"timestamp", "sampled_at", "sample_date", "date", "datetime"},
         "temperature_c": {"temperature_c", "temperature", "temp_c", "tempc", "temp"},
         "ph": {"ph"},
-        "dissolved_oxygen_mg_l": {"dissolved_oxygen_mg_l", "dissolved_oxygen", "do_mgl", "do_mg_l", "domgl", "do"},
+        "dissolved_oxygen_mg_l": {
+            "dissolved_oxygen_mg_l",
+            "dissolved_oxygen",
+            "do_mgl",
+            "do_mg_l",
+            "domgl",
+            "do",
+        },
         "ec": {"ec_uscm", "ec_u_scm", "ec_value", "electrical_conductivity", "ec"},
         "ec_unit": {"ec_unit"},
         "source_id": {"source_id", "site_id", "pond_id"},
@@ -76,44 +84,48 @@ class TabularWaterSampleImporter:
                 reverse[cls._clean_column(alias)] = canonical
         result: dict[str, str] = {}
         for original in columns:
-            clean=cls._clean_column(original)
+            clean = cls._clean_column(original)
             result[str(original)] = reverse.get(clean, clean)
         return result
 
     def load(self, path: str | Path, *, continue_on_error: bool = True) -> ImportBatch:
-        path=Path(path)
-        dataframe=self._read(path)
-        dataframe=dataframe.rename(columns=self._canonical_columns(dataframe.columns))
-        missing=sorted(self.REQUIRED.difference(dataframe.columns))
+        path = Path(path)
+        dataframe = self._read(path)
+        dataframe = dataframe.rename(columns=self._canonical_columns(dataframe.columns))
+        missing = sorted(self.REQUIRED.difference(dataframe.columns))
         if missing:
             raise ImportSchemaError("Missing required column(s): " + ", ".join(missing))
 
-        samples: list[WaterSample]=[]
-        issues: list[ImportIssue]=[]
-        seen_ids:set[str]=set()
-        for zero_index,row in dataframe.iterrows():
-            row_number=int(zero_index)+2
-            sid=self._text(row.get("sample_id"))
+        samples: list[WaterSample] = []
+        issues: list[ImportIssue] = []
+        seen_ids: set[str] = set()
+        for zero_index, row in dataframe.iterrows():
+            row_number = int(zero_index) + 2
+            sid = self._text(row.get("sample_id"))
             try:
-                sample=self._row_to_sample(row)
+                sample = self._row_to_sample(row)
                 if sample.sample_id in seen_ids:
-                    raise ImportRowError(f"Duplicate sample_id inside import file: {sample.sample_id}")
+                    raise ImportRowError(
+                        f"Duplicate sample_id inside import file: {sample.sample_id}"
+                    )
                 validate_sample(sample)
                 seen_ids.add(sample.sample_id)
                 samples.append(sample)
             except Exception as exc:
-                issues.append(ImportIssue(row_number,sid,str(exc)))
+                issues.append(ImportIssue(row_number, sid, str(exc)))
                 if not continue_on_error:
                     raise ImportRowError(f"Import failed at row {row_number}: {exc}") from exc
-        return ImportBatch(tuple(samples),tuple(issues),len(dataframe))
+        return ImportBatch(tuple(samples), tuple(issues), len(dataframe))
 
-    def _read(self,path:Path)->pd.DataFrame:
-        suffix=path.suffix.lower()
-        if suffix==".csv":
-            return pd.read_csv(path,encoding="utf-8-sig")
-        if suffix in {".xlsx",".xlsm"}:
-            return pd.read_excel(path,engine="openpyxl")
-        raise UnsupportedImportFormatError(f"Unsupported import format {suffix!r}; use .csv, .xlsx or .xlsm")
+    def _read(self, path: Path) -> pd.DataFrame:
+        suffix = path.suffix.lower()
+        if suffix == ".csv":
+            return pd.read_csv(path, encoding="utf-8-sig")
+        if suffix in {".xlsx", ".xlsm"}:
+            return pd.read_excel(path, engine="openpyxl")
+        raise UnsupportedImportFormatError(
+            f"Unsupported import format {suffix!r}; use .csv, .xlsx or .xlsm"
+        )
 
     @staticmethod
     def _clean_value(value: Any) -> Any:
@@ -122,30 +134,30 @@ class TabularWaterSampleImporter:
         try:
             if pd.isna(value):
                 return None
-        except (TypeError,ValueError):
+        except (TypeError, ValueError):
             pass
-        if isinstance(value,str):
-            value=value.strip()
+        if isinstance(value, str):
+            value = value.strip()
             return value if value else None
         return value
 
     @classmethod
-    def _text(cls,value:Any)->str|None:
-        v=cls._clean_value(value)
+    def _text(cls, value: Any) -> str | None:
+        v = cls._clean_value(value)
         return None if v is None else str(v).strip()
 
     @classmethod
-    def _datetime(cls,value:Any)->datetime|date|str|None:
-        v=cls._clean_value(value)
+    def _datetime(cls, value: Any) -> datetime | date | str | None:
+        v = cls._clean_value(value)
         if v is None:
             return None
-        if isinstance(v,pd.Timestamp):
+        if isinstance(v, pd.Timestamp):
             return v.to_pydatetime()
-        if isinstance(v,(datetime,date)):
+        if isinstance(v, (datetime, date)):
             return v
         return str(v).strip()
 
-    def _row_to_sample(self,row:pd.Series)->WaterSample:
+    def _row_to_sample(self, row: pd.Series) -> WaterSample:
         return WaterSample(
             sample_id=self._text(row.get("sample_id")) or "",
             sampled_at=self._datetime(row.get("sampled_at")),
