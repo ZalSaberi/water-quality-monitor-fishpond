@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
-from aqualog.core.engine import IrrigationAnalysisEngine
+from aqualog.core.engine import WaterQualityAnalysisEngine
 from aqualog.data.database import SQLiteDatabase
 from aqualog.data.repositories import (
     AnalysisResultRepository,
@@ -34,16 +34,11 @@ class BatchAnalysisReport:
 
 
 class AnalysisService:
-    """Application boundary between GUI/import code and the scientific engine."""
-
     def __init__(
-        self,
-        database: SQLiteDatabase,
-        *,
-        engine: IrrigationAnalysisEngine | None = None,
+        self, database: SQLiteDatabase, *, engine: WaterQualityAnalysisEngine | None = None
     ):
         self.database = database
-        self.engine = engine or IrrigationAnalysisEngine()
+        self.engine = engine or WaterQualityAnalysisEngine()
         self.sources = WaterSourceRepository(database)
         self.samples = WaterSampleRepository(database)
         self.results = AnalysisResultRepository(database)
@@ -57,7 +52,7 @@ class AnalysisService:
                 self.results.upsert(
                     result,
                     engine_version=self.engine.VERSION,
-                    standard_profile=self.engine.STANDARD_PROFILE,
+                    standard_profile=result.standard_profile.value,
                     connection=connection,
                 )
         return result
@@ -81,6 +76,6 @@ class AnalysisService:
                 if not continue_on_error:
                     raise
             finally:
-                if progress_callback is not None:
+                if progress_callback:
                     progress_callback(index, total)
         return BatchAnalysisReport(tuple(results), tuple(failures))

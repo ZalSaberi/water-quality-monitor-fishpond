@@ -1,23 +1,19 @@
 from pathlib import Path
 
-from aqualog.data import AnalysisResultRepository, SQLiteDatabase, WaterSampleRepository, WaterSourceRepository
-from aqualog.services import AnalysisService, ImportService
+from aqualog.data.database import SQLiteDatabase
+from aqualog.services.analysis_service import AnalysisService
+from aqualog.services.import_service import ImportService
+
+CORE = (
+    Path(__file__).resolve().parents[2] / "data" / "fixtures" / "water_quality_rfp" / "core_600.csv"
+)
 
 
-FIXTURE = Path("data/fixtures/rfp/rfp_input_20_sources.csv")
-
-
-def test_full_rfp_fixture_imports_and_analyzes_300_rows(tmp_path: Path):
-    assert FIXTURE.exists(), f"Missing fixture: {FIXTURE}"
-
-    db = SQLiteDatabase(tmp_path / "rfp.sqlite3")
+def test_core_600_imports_without_errors(tmp_path):
+    db = SQLiteDatabase(tmp_path / "import.sqlite3")
     db.initialize()
-    report = ImportService(AnalysisService(db)).import_and_analyze(FIXTURE)
-
-    assert report.total_rows == 300
-    assert report.imported_rows == 300
-    assert report.successful_rows == 300
+    report = ImportService(AnalysisService(db)).import_and_analyze(CORE, persist=True)
+    assert report.total_rows == 600
+    assert report.imported_rows == 600
+    assert report.successful_rows == 600
     assert report.failed_rows == 0
-    assert WaterSourceRepository(db).count() == 20
-    assert WaterSampleRepository(db).count() == 300
-    assert AnalysisResultRepository(db).count() == 300

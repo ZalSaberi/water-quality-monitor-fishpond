@@ -1,5 +1,6 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QSizePolicy
+
 from aqualog.ui.theme.tokens import STATUS_APPEARANCES, STATUS_LABELS, Colors
 
 

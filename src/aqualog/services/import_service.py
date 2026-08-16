@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Callable
 
 from aqualog.data.importers import ImportIssue, TabularWaterSampleImporter
 from aqualog.domain.models import AnalysisResult
@@ -47,10 +47,7 @@ class ImportService:
         progress_callback: Callable[[int, int], None] | None = None,
     ) -> ImportAnalysisReport:
         file_path = Path(path)
-        imported = self.importer.load(
-            file_path,
-            continue_on_error=continue_on_error,
-        )
+        imported = self.importer.load(file_path, continue_on_error=continue_on_error)
         analyzed = self.analysis_service.analyze_many(
             imported.samples,
             persist=persist,
@@ -58,10 +55,10 @@ class ImportService:
             progress_callback=progress_callback,
         )
         return ImportAnalysisReport(
-            file_path=file_path,
-            total_rows=imported.total_rows,
-            imported_rows=imported.valid_rows,
-            import_issues=imported.issues,
-            analysis_results=analyzed.results,
-            analysis_failures=analyzed.failures,
+            file_path,
+            len(imported.samples) + len(imported.issues),
+            imported.valid_rows,
+            imported.issues,
+            analyzed.results,
+            analyzed.failures,
         )

@@ -1,7 +1,15 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QComboBox, QDateEdit, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QComboBox,
+    QDateEdit,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from aqualog.ui.services_types import DashboardFilterState
 
@@ -14,15 +22,11 @@ class FilterComboBox(QComboBox):
 
         self._chevron = QLabel("▾", self)
 
-        self._chevron.setObjectName(
-            "FilterComboChevron"
-        )
+        self._chevron.setObjectName("FilterComboChevron")
 
-        self._chevron.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
+        self._chevron.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # Let the native combo box handle clicks on the chevron.
+        # The chevron is visual only; the combo box handles pointer events.
         self._chevron.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents,
             True,
@@ -55,40 +59,26 @@ class FilterComboBox(QComboBox):
         if editable and self.lineEdit() is not None:
             self.lineEdit().setReadOnly(True)
 
-            # Open the popup when the user clicks the text area.
             self.lineEdit().installEventFilter(self)
 
-            # Use a pointing cursor across the full interactive control.
-            self.lineEdit().setCursor(
-                Qt.CursorShape.PointingHandCursor
-            )
+            self.lineEdit().setCursor(Qt.CursorShape.PointingHandCursor)
 
     def eventFilter(self, watched, event):
         """Open the popup when the embedded line edit receives a left click."""
         if (
             self.lineEdit() is not None
             and watched is self.lineEdit()
-            and event.type()
-            == QEvent.Type.MouseButtonPress
+            and event.type() == QEvent.Type.MouseButtonPress
         ):
-            if (
-                event.button()
-                == Qt.MouseButton.LeftButton
-            ):
+            if event.button() == Qt.MouseButton.LeftButton:
                 self.showPopup()
                 return True
 
-        return super().eventFilter(
-            watched,
-            event
-        )
+        return super().eventFilter(watched, event)
 
     def mousePressEvent(self, event):
         """Open the popup from any left click on the combo box."""
-        if (
-            event.button()
-            == Qt.MouseButton.LeftButton
-        ):
+        if event.button() == Qt.MouseButton.LeftButton:
             self.showPopup()
             event.accept()
             return
@@ -98,12 +88,9 @@ class FilterComboBox(QComboBox):
     def resizeEvent(self, event):
         super().resizeEvent(event)
 
-        # In RTL mode the chevron is placed on the physical left.
+        # RTL layout places the chevron on the physical left.
         x = 9
-        y = (
-            self.height()
-            - self._chevron.height()
-        ) // 2
+        y = (self.height() - self._chevron.height()) // 2
 
         self._chevron.move(x, y)
 
@@ -167,9 +154,9 @@ class DashboardFilterBar(QWidget):
         self.date_preset.addItem("۶ ماه آخر داده‌ها", "6m")
         self.date_preset.addItem("بازه سفارشی", "custom")
 
-        self.status.addItem("مناسب", "suitable")
-        self.status.addItem("نیازمند احتیاط", "caution")
-        self.status.addItem("نامناسب", "unsuitable")
+        self.status.addItem("عادی", "normal")
+        self.status.addItem("نیازمند بررسی", "review")
+        self.status.addItem("هشدار", "alert")
 
         self.source_wrap = QWidget()
         row = QHBoxLayout(self.source_wrap)

@@ -20,21 +20,21 @@ from PyQt6.QtWidgets import (
 from aqualog.bootstrap import ApplicationServices
 from aqualog.ui.dialogs import SampleDetailDialog
 from aqualog.ui.pages import AnalysisPage, DashboardPage, SamplesPage
-from aqualog.ui.widgets import HeaderBar, NavButton, TeamCard, Toast
 from aqualog.ui.rtl_layout import normalize_rtl_pages
+from aqualog.ui.widgets import HeaderBar, NavButton, TeamCard, Toast
 
 
 class MainWindow(QMainWindow):
     PAGES = (
-        ("گزارش کلی", "خلاصه وضعیت منابع آب و آخرین تحلیل‌های ثبت‌شده"),
-        ("تحلیل نمونه", "پارامترهای کیفیت آب را وارد کنید تا وضعیت آب برای آبیاری ارزیابی شود"),
-        ("آرشیو نمونه‌ها", "جستجو، فیلتر و مشاهده تاریخچه نمونه‌های ثبت‌شده"),
+        ("گزارش کلی", "خلاصه وضعیت کیفیت آب استخر و آخرین تحلیل‌های ثبت‌شده"),
+        ("تحلیل نمونه", "دما، pH، اکسیژن محلول و EC را بر اساس استاندارد ارزیابی کنید"),
+        ("آرشیو نمونه‌ها", "جستجو، فیلتر، مشاهده و خروجی Excel نمونه‌های ثبت‌شده"),
     )
 
     def __init__(self, services: ApplicationServices, parent=None):
         super().__init__(parent)
         self.services = services
-        self.setWindowTitle("Grovity Irrigation Water")
+        self.setWindowTitle("Grovity Water Quality")
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self._build()
         self._wire()
@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
         side.setContentsMargins(12, 18, 12, 10)
         side.setSpacing(10)
 
-        title = QLabel("Grovity Irrigation Water")
+        title = QLabel("Grovity Water Quality")
         title.setObjectName("BrandTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
@@ -101,7 +101,6 @@ class MainWindow(QMainWindow):
         side.addWidget(subtitle)
         side.addSpacing(8)
 
-        # Navigation fills the flexible middle section of the sidebar.
         nav_wrap = QWidget()
         nav_layout = QVBoxLayout(nav_wrap)
         nav_layout.setContentsMargins(0, 0, 0, 0)
@@ -111,11 +110,13 @@ class MainWindow(QMainWindow):
         self.nav_group.setExclusive(True)
         self.nav = []
 
-        for index, (text, icon_name) in enumerate((
-            ("گزارش کلی", "fa5s.th-large"),
-            ("تحلیل نمونه", "fa5s.flask"),
-            ("آرشیو نمونه‌ها", "fa5s.database"),
-        )):
+        for index, (text, icon_name) in enumerate(
+            (
+                ("گزارش کلی", "fa5s.th-large"),
+                ("تحلیل نمونه", "fa5s.flask"),
+                ("آرشیو نمونه‌ها", "fa5s.database"),
+            )
+        ):
             button = NavButton(text, icon_name)
             button.clicked.connect(lambda _=False, i=index: self.navigate(i))
             self.nav_group.addButton(button, index)
@@ -124,11 +125,9 @@ class MainWindow(QMainWindow):
 
         side.addWidget(nav_wrap, 1)
 
-        # Keep team information anchored near the bottom of the sidebar.
         self.team = TeamCard()
         side.addWidget(self.team, 0)
 
-        # Load the bundled Grovity mark when the image asset is available.
         self.logo_card = QFrame()
         self.logo_card.setObjectName("SidebarLogoCard")
         self.logo_card.setFixedHeight(118)
@@ -143,10 +142,7 @@ class MainWindow(QMainWindow):
         )
 
         logo_path = (
-            Path(__file__).resolve().parents[1]
-            / "resources"
-            / "images"
-            / "grovity_logo.png"
+            Path(__file__).resolve().parents[1] / "resources" / "images" / "grovity_logo.png"
         )
         pixmap = QPixmap(str(logo_path))
         if not pixmap.isNull():
@@ -160,13 +156,12 @@ class MainWindow(QMainWindow):
             )
             self.logo_card.setVisible(True)
         else:
-            # Avoid reserving empty space when the logo asset is missing.
             self.logo_card.setVisible(False)
 
         logo_layout.addWidget(self.logo_label)
         side.addWidget(self.logo_card, 0)
 
-        version = QLabel("v0.1.0")
+        version = QLabel("v0.2.1")
         version.setObjectName("SidebarVersion")
         version.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         side.addWidget(version)
@@ -175,7 +170,7 @@ class MainWindow(QMainWindow):
 
         self.dashboard = DashboardPage(self.services.dashboard)
         self.analysis = AnalysisPage(self.services.analysis, self.services.importer)
-        self.samples = SamplesPage(self.services.archive)
+        self.samples = SamplesPage(self.services.archive, self.services.exporter)
 
         self.stack.addWidget(self.dashboard)
         self.stack.addWidget(self.analysis)

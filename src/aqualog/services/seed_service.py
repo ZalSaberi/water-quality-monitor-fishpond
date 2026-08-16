@@ -10,8 +10,6 @@ from .import_service import ImportService
 
 @dataclass(frozen=True, slots=True)
 class SeedResult:
-    """Describe the outcome of preparing the bundled starter dataset."""
-
     status: str
     source_path: Path
     imported_rows: int = 0
@@ -23,12 +21,10 @@ class SeedResult:
 
 
 class SeedDataError(RuntimeError):
-    """Raised when the bundled starter dataset cannot be imported completely."""
+    pass
 
 
 class InitialDataService:
-    """Populate an empty application database with the bundled 300-sample dataset."""
-
     def __init__(self, database: SQLiteDatabase, import_service: ImportService):
         self.database = database
         self.import_service = import_service
@@ -36,28 +32,15 @@ class InitialDataService:
 
     def ensure_seeded(self, source_path: str | Path) -> SeedResult:
         seed_path = Path(source_path)
-
         if self.samples.count() > 0:
-            return SeedResult(status="already-populated", source_path=seed_path)
-
+            return SeedResult("already-populated", seed_path)
         if not seed_path.is_file():
-            return SeedResult(status="missing", source_path=seed_path)
-
+            return SeedResult("missing", seed_path)
         report = self.import_service.import_and_analyze(
-            seed_path,
-            persist=True,
-            continue_on_error=True,
+            seed_path, persist=True, continue_on_error=True
         )
-
         if report.failed_rows:
             raise SeedDataError(
-                "Bundled starter data could not be imported completely: "
-                f"{report.failed_rows} row(s) failed."
+                f"Bundled starter data could not be imported completely: {report.failed_rows} row(s) failed."
             )
-
-        return SeedResult(
-            status="seeded",
-            source_path=seed_path,
-            imported_rows=report.imported_rows,
-            analyzed_rows=report.successful_rows,
-        )
+        return SeedResult("seeded", seed_path, report.imported_rows, report.successful_rows)

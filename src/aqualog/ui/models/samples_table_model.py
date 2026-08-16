@@ -1,14 +1,18 @@
 from __future__ import annotations
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, QRectF
+
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter
-from PyQt6.QtWidgets import QStyledItemDelegate, QStyleOptionViewItem, QWidget
+from PyQt6.QtWidgets import QStyledItemDelegate, QStyleOptionViewItem
+
 from aqualog.services.archive_query_service import ArchiveSampleRow
 from aqualog.services.dashboard_query_service import RecentSampleRow
-from aqualog.ui.theme.tokens import Colors, STATUS_COLORS, STATUS_LABELS
+from aqualog.ui.theme.tokens import STATUS_COLORS, STATUS_LABELS, Colors
+
 STATUS_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 
+
 class RecentSamplesTableModel(QAbstractTableModel):
-    headers = ('شناسه', 'منبع', 'تاریخ', 'EC', 'SAR', 'وضعیت')
+    headers = ("شناسه", "منبع", "زمان", "دما", "pH", "DO", "EC", "وضعیت")
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -26,27 +30,41 @@ class RecentSamplesTableModel(QAbstractTableModel):
         return len(self.headers)
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
-        return self.headers[section] if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole else None
+        return (
+            self.headers[section]
+            if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole
+            else None
+        )
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
         r = self.rows[index.row()]
         c = index.column()
-        if role == STATUS_ROLE and c == 5:
-            return r.overall_status
+        if role == STATUS_ROLE and c == 7:
+            return r.operational_status
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return int(Qt.AlignmentFlag.AlignCenter)
         if role != Qt.ItemDataRole.DisplayRole:
             return None
-        vals = (r.sample_id, r.source_label, r.date or '—', f'{r.ec_value:,.0f} {r.ec_unit}', f'{r.sar:.2f}', STATUS_LABELS.get(r.overall_status, r.overall_status))
+        vals = (
+            r.sample_id,
+            r.source_label,
+            (r.date or "—")[:19],
+            f"{r.temperature_c:.1f} °C",
+            f"{r.ph:.2f}",
+            f"{r.dissolved_oxygen_mg_l:.2f}",
+            f"{r.ec_us_cm:,.0f}",
+            STATUS_LABELS.get(r.operational_status, r.operational_status),
+        )
         return vals[c]
 
     def sample_id_at(self, row: int) -> str | None:
         return self.rows[row].sample_id if 0 <= row < len(self.rows) else None
 
+
 class ArchiveSamplesTableModel(QAbstractTableModel):
-    headers = ('شناسه', 'منبع', 'نوع منبع', 'تاریخ', 'pH', 'EC', 'TDS', 'SAR', 'وضعیت')
+    headers = ("شناسه", "منبع", "محیط", "تاریخ/زمان", "دما", "pH", "DO", "EC", "انطباق", "وضعیت")
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -64,27 +82,50 @@ class ArchiveSamplesTableModel(QAbstractTableModel):
         return len(self.headers)
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
-        return self.headers[section] if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole else None
+        return (
+            self.headers[section]
+            if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole
+            else None
+        )
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
         r = self.rows[index.row()]
         c = index.column()
+        if role == STATUS_ROLE and c == 9:
+            return r.operational_status
         if role == STATUS_ROLE and c == 8:
-            return r.overall_status
+            return r.inso_compliance
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return int(Qt.AlignmentFlag.AlignCenter)
         if role != Qt.ItemDataRole.DisplayRole:
             return None
-        vals = (r.sample_id, r.source_label, r.source_type or '—', r.date or '—', f'{r.ph:.2f}', f'{r.ec_value:,.0f} {r.ec_unit}', f'{r.tds_value:,.0f} {r.tds_unit}', f'{r.sar:.2f}', STATUS_LABELS.get(r.overall_status, r.overall_status))
+        env = {
+            "fish_farm": "استخر پرورش ماهی",
+            "river": "رودخانه",
+            "groundwater": "آب زیرزمینی",
+            "greenhouse": "گلخانه",
+        }.get(r.environment_type, r.environment_type)
+        vals = (
+            r.sample_id,
+            r.source_label,
+            env,
+            (r.date or "—")[:19],
+            f"{r.temperature_c:.1f}",
+            f"{r.ph:.2f}",
+            f"{r.dissolved_oxygen_mg_l:.2f}",
+            f"{r.ec_us_cm:,.0f}",
+            STATUS_LABELS.get(r.inso_compliance, r.inso_compliance),
+            STATUS_LABELS.get(r.operational_status, r.operational_status),
+        )
         return vals[c]
 
     def sample_id_at(self, row: int) -> str | None:
         return self.rows[row].sample_id if 0 <= row < len(self.rows) else None
 
-class StatusPillDelegate(QStyledItemDelegate):
 
+class StatusPillDelegate(QStyledItemDelegate):
     def paint(self, painter: QPainter, option: QStyleOptionViewItem, index):
         status = index.data(STATUS_ROLE)
         if not status:
@@ -93,7 +134,7 @@ class StatusPillDelegate(QStyledItemDelegate):
         text = STATUS_LABELS.get(status, status)
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = option.rect.adjusted(12, 8, -12, -8)
+        rect = option.rect.adjusted(10, 7, -10, -7)
         max_w = min(rect.width(), 118)
         x = rect.center().x() - max_w / 2
         pill = QRectF(x, rect.y(), max_w, rect.height())

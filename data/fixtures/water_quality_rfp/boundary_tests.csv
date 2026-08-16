@@ -1,0 +1,22 @@
+﻿case_id,description,temp_C,pH,do_mgL,ec_uScm,temp_status,ph_status,do_status,ec_status,inso_compliance,operational_status
+BASE,All preferred,25,7.5,7,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+T_PREF_MIN,Temperature preferred min,20,7.5,7,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+T_PREF_MAX,Temperature preferred max,28,7.5,7,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+T_SUIT_MIN,Temperature suitable min,16,7.5,7,1000,Suitable,Preferred,Preferred,Preferred,Compliant,Review
+T_SUIT_MAX,Temperature suitable max,30,7.5,7,1000,Suitable,Preferred,Preferred,Preferred,Compliant,Review
+T_BELOW,Temperature below suitable,15.99,7.5,7,1000,Below_range,Preferred,Preferred,Preferred,Non-compliant,Alert
+T_ABOVE,Temperature above suitable,30.01,7.5,7,1000,Above_range,Preferred,Preferred,Preferred,Non-compliant,Alert
+PH_PREF_MIN,pH preferred/suitable min,25,6.5,7,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+PH_PREF_MAX,pH preferred max,25,8.5,7,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+PH_SUIT_MAX,pH suitable max,25,9.5,7,1000,Preferred,Suitable,Preferred,Preferred,Compliant,Review
+PH_BELOW,pH below suitable,25,6.49,7,1000,Preferred,Below_range,Preferred,Preferred,Non-compliant,Alert
+PH_ABOVE,pH above suitable,25,9.51,7,1000,Preferred,Above_range,Preferred,Preferred,Non-compliant,Alert
+DO_PREF_MIN,DO preferred min,25,7.5,5,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+DO_SUIT_MIN,DO suitable min,25,7.5,2,1000,Preferred,Preferred,Suitable,Preferred,Compliant,Review
+DO_BELOW,DO below suitable,25,7.5,1.99,1000,Preferred,Preferred,Below_range,Preferred,Non-compliant,Alert
+DO_PREF_MAX,DO listed max,25,7.5,9,1000,Preferred,Preferred,Preferred,Preferred,Compliant,Normal
+DO_ABOVE,DO above listed range,25,7.5,9.01,1000,Preferred,Preferred,Above_range,Preferred,Non-compliant,Review
+EC_PREF_EDGE,EC at preferred threshold -> suitable because rule is <3000,25,7.5,7,3000,Preferred,Preferred,Preferred,Suitable,Compliant,Review
+EC_SUIT,EC inside suitable band,25,7.5,7,3000.01,Preferred,Preferred,Preferred,Suitable,Compliant,Review
+EC_SUIT_EDGE,EC just below suitable max,25,7.5,7,7999.99,Preferred,Preferred,Preferred,Suitable,Compliant,Review
+EC_ABOVE,EC at/above INSO limit,25,7.5,7,8000,Preferred,Preferred,Preferred,Above_range,Non-compliant,Alert

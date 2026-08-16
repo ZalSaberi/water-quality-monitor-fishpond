@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-from contextlib import contextmanager
-from pathlib import Path
 import sqlite3
 from collections.abc import Iterator
-
+from contextlib import contextmanager
+from pathlib import Path
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS water_sources (
     source_id TEXT PRIMARY KEY,
     source_name TEXT,
     source_type TEXT,
-    sub_basin TEXT,
-    river TEXT,
+    environment_type TEXT,
+    location TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -20,14 +19,20 @@ CREATE TABLE IF NOT EXISTS water_sources (
 CREATE TABLE IF NOT EXISTS samples (
     sample_id TEXT PRIMARY KEY,
     source_id TEXT,
-    sample_date TEXT,
+    sampled_at TEXT,
+    environment_type TEXT NOT NULL,
+    profile_code TEXT NOT NULL,
+    temperature_c REAL NOT NULL,
     ph REAL NOT NULL,
-    ec_value REAL NOT NULL,
-    ec_unit TEXT NOT NULL,
-    tds_value REAL NOT NULL,
-    tds_unit TEXT NOT NULL,
-    sar REAL NOT NULL,
-    ions_json TEXT,
+    dissolved_oxygen_mg_l REAL NOT NULL,
+    ec_us_cm REAL NOT NULL,
+    turbidity_ntu REAL,
+    tds_mg_l REAL,
+    orp_mv REAL,
+    source_class TEXT,
+    source_url TEXT,
+    weather_condition TEXT,
+    notes TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (source_id) REFERENCES water_sources(source_id)
@@ -40,38 +45,37 @@ CREATE TABLE IF NOT EXISTS analysis_results (
     engine_version TEXT NOT NULL,
     standard_profile TEXT NOT NULL,
     analyzed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
+    temperature_code TEXT NOT NULL,
+    temperature_status TEXT NOT NULL,
     ph_code TEXT NOT NULL,
-    ph_level TEXT NOT NULL,
+    ph_status TEXT NOT NULL,
+    do_code TEXT NOT NULL,
+    do_status TEXT NOT NULL,
     ec_code TEXT NOT NULL,
-    ec_level TEXT NOT NULL,
-    tds_code TEXT NOT NULL,
-    tds_level TEXT NOT NULL,
-    sar_code TEXT NOT NULL,
-    sar_level TEXT NOT NULL,
-    infiltration_code TEXT NOT NULL,
-    infiltration_level TEXT NOT NULL,
-
-    overall_status TEXT NOT NULL,
+    ec_status TEXT NOT NULL,
+    noncompliant_count INTEGER NOT NULL,
+    inso_compliance TEXT NOT NULL,
+    operational_status TEXT NOT NULL,
     overall_color TEXT NOT NULL,
+    alert_text TEXT NOT NULL,
     warnings_json TEXT NOT NULL,
-    scientific_json TEXT NOT NULL,
-
     FOREIGN KEY (sample_id) REFERENCES samples(sample_id)
         ON UPDATE CASCADE ON DELETE CASCADE,
     UNIQUE(sample_id, engine_version, standard_profile)
 );
 
-CREATE INDEX IF NOT EXISTS idx_samples_source_date
-    ON samples(source_id, sample_date);
+CREATE INDEX IF NOT EXISTS idx_samples_source_time
+    ON samples(source_id, sampled_at);
+CREATE INDEX IF NOT EXISTS idx_samples_environment
+    ON samples(environment_type, profile_code);
 CREATE INDEX IF NOT EXISTS idx_analysis_sample
     ON analysis_results(sample_id, analyzed_at);
+CREATE INDEX IF NOT EXISTS idx_analysis_operational
+    ON analysis_results(operational_status, inso_compliance);
 """
 
 
 class SQLiteDatabase:
-    """Manage short-lived SQLite connections for repositories and services."""
-
     def __init__(self, path: str | Path):
         self.path = Path(path)
 

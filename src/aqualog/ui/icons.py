@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import qtawesome as qta
 from PyQt6.QtGui import QIcon
+
 from .theme.tokens import Colors
 
 

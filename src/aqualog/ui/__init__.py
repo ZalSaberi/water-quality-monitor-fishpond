@@ -1,1 +1,1 @@
-"""PyQt6 desktop interface for Grovity Irrigation Water."""
+"""PyQt6 desktop interface for Grovity Water Quality."""

@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
 from aqualog.ui.icons import icon
 from aqualog.ui.theme.tokens import Colors
+
 from .status_pill import StatusPill
 
 
@@ -14,14 +15,13 @@ class HeaderBar(QFrame):
         self.setObjectName("TopBar")
         self.setFixedHeight(88)
 
-        # Keep physical widget ordering LTR while the Persian title itself remains RTL.
+        # Keep controls physically left while Persian text remains RTL.
         self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         root = QHBoxLayout(self)
         root.setContentsMargins(6, 6, 0, 10)
         root.setSpacing(14)
         root.setDirection(QHBoxLayout.Direction.LeftToRight)
 
-        # Operational controls stay on the physical left side of the header.
         actions_widget = QFrame()
         actions_widget.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         actions = QHBoxLayout(actions_widget)
@@ -45,7 +45,7 @@ class HeaderBar(QFrame):
             | Qt.AlignmentFlag.AlignVCenter
         )
 
-        self.db_status = StatusPill("suitable", "دیتابیس متصل")
+        self.db_status = StatusPill("normal", "دیتابیس متصل")
         self.db_status.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
         actions.addWidget(self.refresh)
@@ -55,7 +55,7 @@ class HeaderBar(QFrame):
 
         root.addStretch(1)
 
-        self.hero_title = QLabel("پایش و تحلیل داده‌های کیفیت آب آبیاری")
+        self.hero_title = QLabel(" سامانه پایش هوشمند کیفیت آب")
         self.hero_title.setObjectName("HeroTitle")
         self.hero_title.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.hero_title.setAlignment(
@@ -66,12 +66,12 @@ class HeaderBar(QFrame):
         root.addWidget(self.hero_title, 0)
 
     def set_page(self, title: str, subtitle: str) -> None:
-        # The header uses a fixed product descriptor across pages.
+        # The product title is intentionally shared across all pages.
         return
 
     def set_database_ok(self, ok: bool) -> None:
         self.db_status.set_status(
-            "suitable" if ok else "unsuitable",
+            "normal" if ok else "non_compliant",
             "دیتابیس متصل" if ok else "خطای دیتابیس",
         )
 
